@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PatchGuard — Create Account</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0d12;--bg2:#111520;--bg3:#161b28;
+  --card:#1a2035;--border:#2a3450;--border2:#3a4a6a;
+  --text:#e8edf8;--text2:#8a9bc4;--text3:#5a6a8a;
+  --accent:#4f8ef7;--accent2:#3a7ae8;
+  --green:#22c98a;--red:#f74f4f;--orange:#f7924f;--yellow:#f7d44f;
+}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex}
+.syne{font-family:'Syne',sans-serif}
+
+.auth-left{
+  flex:0 0 420px;background:var(--bg2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;padding:48px 40px;position:relative;overflow:hidden;
+}
+.auth-left::before{
+  content:'';position:absolute;top:-100px;left:-100px;width:400px;height:400px;
+  background:radial-gradient(circle,rgba(79,142,247,0.12) 0%,transparent 70%);pointer-events:none;
+}
+.auth-left::after{
+  content:'';position:absolute;bottom:-80px;right:-80px;width:300px;height:300px;
+  background:radial-gradient(circle,rgba(34,201,138,0.08) 0%,transparent 70%);pointer-events:none;
+}
+.auth-right{
+  flex:1;display:flex;align-items:center;justify-content:center;padding:40px;
+  background:var(--bg);position:relative;
+}
+.auth-right::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 40% at 70% 30%,rgba(79,142,247,0.06) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 60% at 20% 70%,rgba(34,201,138,0.04) 0%,transparent 50%);
+  pointer-events:none;
+}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:auto}
+.brand-icon{
+  width:36px;height:36px;background:var(--accent);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:800;font-family:'Syne',sans-serif;color:#fff;letter-spacing:-1px;
+}
+.brand-name{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--text)}
+.brand-name span{color:var(--accent)}
+.auth-hero{margin-top:60px}
+.auth-hero h1{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;line-height:1.2;color:var(--text);margin-bottom:16px}
+.auth-hero h1 span{color:var(--accent)}
+.auth-hero p{font-size:14px;color:var(--text2);line-height:1.7}
+.auth-stats{display:flex;gap:24px;margin-top:48px}
+.auth-stat .val{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;color:var(--accent)}
+.auth-stat .lbl{font-size:11px;color:var(--text3);margin-top:2px}
+
+.auth-form-wrap{width:100%;max-width:420px;position:relative;z-index:1}
+.auth-form-wrap h2{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;margin-bottom:6px}
+.auth-form-wrap .sub{font-size:13px;color:var(--text2);margin-bottom:28px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:11px;font-weight:500;color:var(--text2);margin-bottom:6px;letter-spacing:0.5px;text-transform:uppercase}
+.form-group input,.form-group select{
+  width:100%;padding:11px 15px;background:var(--card);border:1px solid var(--border);
+  border-radius:10px;color:var(--text);font-size:13px;font-family:'Outfit',sans-serif;
+  transition:border-color 0.2s,box-shadow 0.2s;outline:none;
+}
+.form-group input:focus,.form-group select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,142,247,0.15)}
+.form-group input::placeholder{color:var(--text3)}
+.form-group select option{background:var(--bg2)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn-primary{
+  width:100%;padding:12px;background:var(--accent);border:none;border-radius:10px;
+  color:#fff;font-size:14px;font-weight:600;font-family:'Outfit',sans-serif;
+  cursor:pointer;transition:background 0.2s,transform 0.1s;margin-top:4px;
+}
+.btn-primary:hover{background:var(--accent2)}
+.btn-primary:active{transform:scale(0.99)}
+.auth-switch{text-align:center;margin-top:18px;font-size:13px;color:var(--text2)}
+.auth-switch a{color:var(--accent);cursor:pointer;text-decoration:none;font-weight:500}
+.auth-switch a:hover{text-decoration:underline}
+.error-msg{color:var(--red);font-size:11px;margin-top:4px;display:none}
+.password-strength{height:3px;border-radius:2px;margin-top:6px;background:var(--border);overflow:hidden}
+.password-strength .bar{height:100%;border-radius:2px;width:0;transition:width 0.3s,background 0.3s}
+.strength-label{font-size:10px;color:var(--text3);margin-top:4px}
+.toast{
+  position:fixed;bottom:24px;right:24px;z-index:400;background:var(--card);
+  border:1px solid var(--border2);border-radius:10px;padding:12px 18px;font-size:13px;
+  color:var(--text);transform:translateY(60px);opacity:0;transition:all 0.3s;
+  border-left:3px solid var(--green);
+}
+.toast.show{transform:none;opacity:1}
+@media(max-width:768px){.auth-left{display:none}.auth-right{padding:24px}}
+</style>
+</head>
+<body>
+
+<div class="auth-left">
+  <div class="brand">
+    <div class="brand-icon">PG</div>
+    <div class="brand-name">Patch<span>Guard</span></div>
+  </div>
+  <div class="auth-hero">
+    <h1>Secure your<br><span>infrastructure</span><br>automatically.</h1>
+    <p>PatchGuard monitors your entire software ecosystem, detects vulnerabilities, and helps you patch before attackers strike. Join thousands of IT teams who trust PatchGuard.</p>
+  </div>
+  <div class="auth-stats">
+    <div class="auth-stat"><div class="val">12+</div><div class="lbl">Systems tracked</div></div>
+    <div class="auth-stat"><div class="val">4</div><div class="lbl">Risk levels</div></div>
+    <div class="auth-stat"><div class="val">100%</div><div class="lbl">Visibility</div></div>
+  </div>
+</div>
+
+<div class="auth-right">
+  <div class="auth-form-wrap">
+    <h2 class="syne">Create account</h2>
+    <p class="sub">Start protecting your systems today — it's free</p>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>First name</label>
+        <input type="text" id="reg-fname" placeholder="John"/>
+        <div class="error-msg" id="err-fname">Required</div>
+      </div>
+      <div class="form-group">
+        <label>Last name</label>
+        <input type="text" id="reg-lname" placeholder="Doe"/>
+        <div class="error-msg" id="err-lname">Required</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Email address</label>
+      <input type="email" id="reg-email" placeholder="john@company.com"/>
+      <div class="error-msg" id="err-email">Enter a valid email address</div>
+    </div>
+
+    <div class="form-group">
+      <label>Organization</label>
+      <input type="text" id="reg-org" placeholder="Acme Corp"/>
+      <div class="error-msg" id="err-org">Required</div>
+    </div>
+
+    <div class="form-group">
+      <label>Role</label>
+      <select id="reg-role">
+        <option value="">Select your role</option>
+        <option>IT Administrator</option>
+        <option>Security Engineer</option>
+        <option>DevOps Engineer</option>
+        <option>System Administrator</option>
+        <option>Network Engineer</option>
+        <option>Student / Researcher</option>
+      </select>
+      <div class="error-msg" id="err-role">Please select a role</div>
+    </div>
+
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="reg-pass" placeholder="Min 8 characters" oninput="checkStrength(this.value)"/>
+      <div class="password-strength"><div class="bar" id="strength-bar"></div></div>
+      <div class="strength-label" id="strength-label"></div>
+      <div class="error-msg" id="err-pass">Password must be at least 8 characters</div>
+    </div>
+
+    <div class="form-group">
+      <label>Confirm password</label>
+      <input type="password" id="reg-pass2" placeholder="Repeat your password"/>
+      <div class="error-msg" id="err-pass2">Passwords do not match</div>
+    </div>
+
+    <button class="btn-primary" onclick="doRegister()">Create account →</button>
+
+    <div class="auth-switch">
+      Already have an account? <a href="login.html">Sign in</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function checkStrength(v){
+  const bar=document.getElementById('strength-bar');
+  const lbl=document.getElementById('strength-label');
+  let s=0;
+  if(v.length>=8)s++;if(v.length>=12)s++;
+  if(/[A-Z]/.test(v))s++;if(/[0-9]/.test(v))s++;if(/[^A-Za-z0-9]/.test(v))s++;
+  const data=[
+    {pct:0,col:'',txt:''},
+    {pct:20,col:'#f74f4f',txt:'Weak'},
+    {pct:40,col:'#f7924f',txt:'Fair'},
+    {pct:60,col:'#f7d44f',txt:'Good'},
+    {pct:80,col:'#22c98a',txt:'Strong'},
+    {pct:100,col:'#22c98a',txt:'Very strong'},
+  ];
+  const d=data[Math.min(s,5)];
+  bar.style.width=d.pct+'%';bar.style.background=d.col;
+  lbl.textContent=d.txt;lbl.style.color=d.col;
+}
+
+function showErr(id,show){
+  document.getElementById(id).style.display=show?'block':'none';
+}
+
+function doRegister(){
+  const fn=document.getElementById('reg-fname').value.trim();
+  const ln=document.getElementById('reg-lname').value.trim();
+  const email=document.getElementById('reg-email').value.trim();
+  const org=document.getElementById('reg-org').value.trim();
+  const role=document.getElementById('reg-role').value;
+  const pass=document.getElementById('reg-pass').value;
+  const pass2=document.getElementById('reg-pass2').value;
+
+  // clear all errors
+  ['err-fname','err-lname','err-email','err-org','err-role','err-pass','err-pass2'].forEach(id=>showErr(id,false));
+
+  let ok=true;
+  if(!fn){showErr('err-fname',true);ok=false}
+  if(!ln){showErr('err-lname',true);ok=false}
+  if(!email||!email.includes('@')){showErr('err-email',true);ok=false}
+  if(!org){showErr('err-org',true);ok=false}
+  if(!role){showErr('err-role',true);ok=false}
+  if(pass.length<8){showErr('err-pass',true);ok=false}
+  if(pass!==pass2){showErr('err-pass2',true);ok=false}
+  if(!ok)return;
+
+  // save user to localStorage
+  const users=JSON.parse(localStorage.getItem('pg_users')||'[]');
+  if(users.find(u=>u.email===email)){
+    showErr('err-email',true);
+    document.getElementById('err-email').textContent='Email already registered';
+    return;
+  }
+  users.push({email,pass,name:fn+' '+ln,org,role});
+  localStorage.setItem('pg_users',JSON.stringify(users));
+
+  // log registration activity
+  const actLog = JSON.parse(localStorage.getItem('pg_activity')||'[]');
+  actLog.unshift({type:'register',msg:`Account created for ${fn} ${ln} (${email}) — ${org}`,time:new Date().toISOString()});
+  localStorage.setItem('pg_activity',JSON.stringify(actLog.slice(0,100)));
+
+  // show toast then redirect to LOGIN (not dashboard)
+  const t=document.getElementById('toast');
+  t.textContent='✅ Account created! Please sign in to continue.';
+  t.classList.add('show');
+  setTimeout(()=>window.location.href='login.html',1400);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PatchGuard — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0d12;--bg2:#111520;--bg3:#161b28;
+  --card:#1a2035;--card2:#1f2740;--border:#2a3450;--border2:#3a4a6a;
+  --text:#e8edf8;--text2:#8a9bc4;--text3:#5a6a8a;
+  --accent:#4f8ef7;--accent2:#3a7ae8;
+  --green:#22c98a;--green2:#1aaa72;--red:#f74f4f;
+  --orange:#f7924f;--yellow:#f7d44f;--purple:#a44ff7;--teal:#4ff7e0;
+}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+.mono{font-family:'DM Mono',monospace}
+.syne{font-family:'Syne',sans-serif}
+
+/* NAV */
+.topnav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;height:58px;background:var(--bg2);border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:50;flex-shrink:0;
+}
+.topnav-left{display:flex;align-items:center;gap:24px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{
+  width:32px;height:32px;background:var(--accent);border-radius:7px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;font-family:'Syne',sans-serif;color:#fff;
+}
+.brand-name{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--text)}
+.brand-name span{color:var(--accent)}
+.nav-tabs{display:flex;gap:2px}
+.nav-tab{
+  padding:6px 14px;border-radius:6px;font-size:13px;cursor:pointer;
+  color:var(--text2);transition:all 0.15s;border:none;background:none;font-family:'Outfit',sans-serif;
+}
+.nav-tab:hover{background:var(--card);color:var(--text)}
+.nav-tab.active{background:var(--card);color:var(--accent)}
+.topnav-right{display:flex;align-items:center;gap:10px}
+.user-chip{
+  display:flex;align-items:center;gap:8px;padding:5px 12px;
+  background:var(--card);border-radius:20px;border:1px solid var(--border);font-size:12px;
+}
+.user-avatar{
+  width:22px;height:22px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--purple));
+  display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;
+}
+.btn-scan{
+  padding:7px 16px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none;border-radius:8px;color:#fff;font-size:13px;font-weight:600;
+  cursor:pointer;font-family:'Outfit',sans-serif;transition:opacity 0.2s,transform 0.1s;
+  display:flex;align-items:center;gap:6px;
+}
+.btn-scan:hover{opacity:0.9}
+.btn-scan:active{transform:scale(0.98)}
+.btn-add-sys{
+  padding:7px 14px;background:transparent;border:1px solid var(--border);
+  border-radius:8px;color:var(--text2);font-size:12px;cursor:pointer;
+  font-family:'Outfit',sans-serif;transition:all 0.15s;
+}
+.btn-add-sys:hover{border-color:var(--accent);color:var(--accent)}
+.btn-logout{
+  padding:6px 13px;background:transparent;border:1px solid var(--border);
+  border-radius:8px;color:var(--text3);font-size:12px;cursor:pointer;font-family:'Outfit',sans-serif;
+  transition:all 0.15s;
+}
+.btn-logout:hover{border-color:var(--red);color:var(--red)}
+
+/* MAIN */
+.dash-main{flex:1;padding:22px 24px;overflow-y:auto}
+.section{display:none}.section.active{display:block}
+
+/* METRICS */
+.metrics-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+.metric-card{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;
+  position:relative;overflow:hidden;
+}
+.metric-card::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--c,var(--accent)),transparent);
+}
+.metric-card.c-red{--c:var(--red)}.metric-card.c-orange{--c:var(--orange)}
+.metric-card.c-green{--c:var(--green)}.metric-card.c-yellow{--c:var(--yellow)}
+.metric-card .mlabel{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px}
+.metric-card .mval{font-family:'Syne',sans-serif;font-size:26px;font-weight:700}
+.metric-card .mval.blue{color:var(--accent)}.metric-card .mval.red{color:var(--red)}
+.metric-card .mval.orange{color:var(--orange)}.metric-card .mval.green{color:var(--green)}
+.metric-card .mval.yellow{color:var(--yellow)}
+.metric-card .mchange{font-size:10px;color:var(--text3);margin-top:3px}
+
+/* TABLE */
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+.sec-header h2{font-family:'Syne',sans-serif;font-size:17px;font-weight:700}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+.inp{
+  padding:7px 11px;background:var(--card);border:1px solid var(--border);
+  border-radius:8px;color:var(--text);font-size:12px;font-family:'Outfit',sans-serif;
+  outline:none;transition:border-color 0.2s;
+}
+.inp:focus{border-color:var(--accent)}
+.inp::placeholder{color:var(--text3)}
+.inp option{background:var(--bg2)}
+.table-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{
+  background:var(--bg3);color:var(--text3);font-size:10px;font-weight:500;
+  text-align:left;padding:10px 14px;letter-spacing:0.5px;text-transform:uppercase;
+  border-bottom:1px solid var(--border);
+}
+td{padding:12px 14px;border-bottom:1px solid var(--border);font-size:12px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr.row-clickable:hover td{background:rgba(255,255,255,0.02);cursor:pointer}
+.col-sys{width:22%}.col-cat{width:11%}.col-cur{width:10%}.col-lat{width:10%}
+.col-days{width:8%}.col-sta{width:12%}.col-risk{width:14%}.col-act{width:13%}
+.badge{
+  display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:600;
+  padding:3px 8px;border-radius:20px;white-space:nowrap;font-family:'DM Mono',monospace;
+}
+.badge.critical{background:rgba(247,79,79,0.15);color:var(--red);border:1px solid rgba(247,79,79,0.3)}
+.badge.high{background:rgba(247,146,79,0.15);color:var(--orange);border:1px solid rgba(247,146,79,0.3)}
+.badge.medium{background:rgba(247,212,79,0.15);color:var(--yellow);border:1px solid rgba(247,212,79,0.3)}
+.badge.low{background:rgba(34,201,138,0.15);color:var(--green);border:1px solid rgba(34,201,138,0.3)}
+.badge.uptodate{background:rgba(34,201,138,0.1);color:var(--green);border:1px solid rgba(34,201,138,0.2)}
+.badge.outdated{background:rgba(247,79,79,0.1);color:var(--red);border:1px solid rgba(247,79,79,0.2)}
+.risk-bar-wrap{display:flex;align-items:center;gap:6px}
+.risk-bar{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.risk-fill{height:100%;border-radius:2px}
+.risk-fill.c{background:var(--red)}.risk-fill.h{background:var(--orange)}
+.risk-fill.m{background:var(--yellow)}.risk-fill.l{background:var(--green)}
+.risk-num{font-size:11px;font-weight:600;min-width:22px;text-align:right;font-family:'DM Mono',monospace}
+.risk-num.c{color:var(--red)}.risk-num.h{color:var(--orange)}
+.risk-num.m{color:var(--yellow)}.risk-num.l{color:var(--green)}
+.sys-name{font-weight:500;font-size:13px;color:var(--text)}
+.sys-loc{font-size:10px;color:var(--text3);margin-top:2px;font-family:'DM Mono',monospace}
+.btn-view{
+  padding:5px 11px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none;border-radius:6px;color:#fff;font-size:11px;font-weight:600;
+  cursor:pointer;font-family:'Outfit',sans-serif;transition:opacity 0.2s;
+}
+.btn-view:hover{opacity:0.85}
+.btn-upto{
+  padding:5px 10px;background:rgba(34,201,138,0.1);border:1px solid rgba(34,201,138,0.25);
+  border-radius:6px;color:var(--green);font-size:10px;font-weight:600;
+  cursor:default;font-family:'DM Mono',monospace;display:inline-flex;align-items:center;gap:4px;
+}
+.no-results{text-align:center;padding:40px;color:var(--text3);font-size:13px}
+
+/* ALERTS */
+.alerts-grid{display:grid;gap:10px}
+.alert-card{
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:14px 18px;display:flex;align-items:flex-start;gap:12px;border-left:3px solid transparent;
+}
+.alert-card.critical{border-left-color:var(--red)}
+.alert-card.high{border-left-color:var(--orange)}
+.alert-card.medium{border-left-color:var(--yellow)}
+.alert-card.low{border-left-color:var(--green)}
+.alert-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.alert-icon.critical{background:rgba(247,79,79,0.15)}
+.alert-icon.high{background:rgba(247,146,79,0.15)}
+.alert-icon.medium{background:rgba(247,212,79,0.15)}
+.alert-icon.low{background:rgba(34,201,138,0.15)}
+.alert-body{flex:1}
+.alert-body .atitle{font-size:13px;font-weight:600;margin-bottom:3px}
+.alert-body .adesc{font-size:12px;color:var(--text2);line-height:1.5}
+.alert-body .ameta{font-size:10px;color:var(--text3);margin-top:4px;font-family:'DM Mono',monospace}
+.alert-actions{flex-shrink:0}
+
+/* PREDICTIONS */
+.pred-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.pred-card{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;
+  position:relative;overflow:hidden;transition:border-color 0.2s;
+}
+.pred-card:hover{border-color:var(--border2)}
+.pred-card::before{content:'';position:absolute;top:0;right:0;width:60px;height:60px;border-radius:50%;opacity:0.05;transform:translate(15px,-15px)}
+.pred-card.critical::before{background:var(--red)}.pred-card.high::before{background:var(--orange)}.pred-card.medium::before{background:var(--yellow)}
+.pred-name{font-size:13px;font-weight:600;margin-bottom:4px}
+.pred-meta{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:10px}
+.pred-reasons{border-top:1px solid var(--border);padding-top:10px;margin-top:10px}
+.pred-reason{font-size:11px;color:var(--text2);padding:3px 0;display:flex;gap:5px}
+.pred-reason::before{content:'›';color:var(--accent);flex-shrink:0}
+
+/* ===== SCAN OVERLAY ===== */
+.overlay{
+  position:fixed;inset:0;background:rgba(10,13,18,0.92);z-index:200;
+  display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px);
+}
+.overlay.active{display:flex}
+.scan-box{
+  width:520px;max-height:90vh;overflow-y:auto;
+  background:var(--card);border:1px solid var(--border2);border-radius:18px;padding:36px;
+}
+.scan-box h3{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;margin-bottom:6px}
+.scan-box .ssub{font-size:13px;color:var(--text2);margin-bottom:24px}
+.scan-track{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:10px}
+.scan-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--teal));border-radius:3px;width:0;transition:width 0.35s ease}
+.scan-status{font-size:11px;color:var(--text2);font-family:'DM Mono',monospace;margin-bottom:16px}
+.scan-items{max-height:220px;overflow:hidden}
+.scan-item{
+  display:flex;align-items:center;gap:8px;padding:7px 0;
+  border-bottom:1px solid var(--border);font-size:12px;opacity:0;
+  animation:fadeSlide 0.25s ease forwards;
+}
+.scan-item.done{opacity:1}
+@keyframes fadeSlide{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.sdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.sdot.checking{background:var(--yellow);animation:blink 0.7s infinite}
+.sdot.ok{background:var(--green)}.sdot.update{background:var(--red)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+.scan-result{display:none;margin-top:18px}
+.all-ok-box{
+  text-align:center;padding:24px;background:rgba(34,201,138,0.07);
+  border:1px solid rgba(34,201,138,0.2);border-radius:12px;margin-bottom:16px;
+}
+.all-ok-box .oi{font-size:32px;margin-bottom:6px}
+.all-ok-box .ot{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--green);margin-bottom:4px}
+.all-ok-box .os{font-size:12px;color:var(--text2)}
+.found-list{margin-bottom:14px}
+.found-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 12px;background:var(--bg3);border:1px solid var(--border);
+  border-radius:8px;margin-bottom:6px;cursor:pointer;transition:border-color 0.2s;
+}
+.found-item:hover{border-color:var(--accent)}
+.found-name{font-size:12px;font-weight:500}
+.found-ver{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:2px}
+.found-badge{font-size:10px;font-family:'DM Mono',monospace;color:var(--accent)}
+.found-msg{font-size:12px;color:var(--text2);margin-bottom:10px}
+.btn-close-scan{
+  padding:9px 20px;background:var(--accent);border:none;border-radius:8px;
+  color:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;
+}
+
+/* ===== UPDATE MODAL ===== */
+.update-modal-wrap{
+  width:560px;max-width:96vw;max-height:90vh;overflow-y:auto;
+  background:var(--card);border:1px solid var(--border2);border-radius:18px;padding:28px;
+  position:relative;
+}
+.modal-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
+.modal-hdr h3{font-family:'Syne',sans-serif;font-size:19px;font-weight:700}
+.modal-hdr .msub{font-size:12px;color:var(--text2);margin-top:3px}
+.modal-close{
+  width:30px;height:30px;background:var(--border);border:none;border-radius:7px;
+  color:var(--text2);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;
+  transition:background 0.15s;flex-shrink:0;
+}
+.modal-close:hover{background:var(--red);color:#fff}
+.badge-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.info-box{background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:12px}
+.info-box .il{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px}
+.info-box .iv{font-size:13px;font-weight:500;font-family:'DM Mono',monospace}
+.info-box .iv.danger{color:var(--red)}.info-box .iv.ok{color:var(--green)}.info-box .iv.warn{color:var(--orange)}
+.sec-lbl{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px}
+.cve-list{margin-bottom:16px}
+.cve-item{
+  display:flex;align-items:center;gap:8px;padding:8px 10px;
+  background:var(--bg3);border:1px solid var(--border);border-radius:7px;margin-bottom:5px;
+}
+.cve-id{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);min-width:100px}
+.cve-desc{font-size:11px;color:var(--text2);flex:1}
+.cve-sev{font-size:9px;font-weight:700;padding:2px 6px;border-radius:10px;text-transform:uppercase}
+.cve-sev.critical{background:rgba(247,79,79,0.2);color:var(--red)}
+.cve-sev.high{background:rgba(247,146,79,0.2);color:var(--orange)}
+.cve-sev.medium{background:rgba(247,212,79,0.2);color:var(--yellow)}
+.changelog{background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:12px;margin-bottom:18px;font-size:12px;color:var(--text2);line-height:1.8}
+.changelog ul{padding-left:16px}
+.modal-actions{display:flex;gap:10px}
+.btn-install{
+  flex:1;padding:11px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none;border-radius:9px;color:#fff;font-size:13px;font-weight:600;
+  cursor:pointer;font-family:'Outfit',sans-serif;transition:opacity 0.2s;
+}
+.btn-install:hover{opacity:0.9}
+.btn-install:disabled{opacity:0.5;cursor:default}
+.btn-dismiss{
+  padding:11px 18px;background:transparent;border:1px solid var(--border);
+  border-radius:9px;color:var(--text2);font-size:13px;cursor:pointer;font-family:'Outfit',sans-serif;
+}
+/* update progress */
+.up-prog{display:none;margin-top:14px}
+.up-prog.active{display:block}
+.up-lbl{font-size:11px;color:var(--text2);margin-bottom:5px;font-family:'DM Mono',monospace}
+.up-track{height:7px;background:var(--border);border-radius:4px;overflow:hidden}
+.up-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:4px;width:0;transition:width 0.35s}
+.up-stage{font-size:10px;color:var(--text3);margin-top:4px;font-family:'DM Mono',monospace}
+.success-flash{display:none;text-align:center;padding:16px 0 4px}
+.success-flash.show{display:block}
+.sf-icon{font-size:28px;margin-bottom:5px}
+.sf-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--green)}
+.sf-sub{font-size:11px;color:var(--text2);margin-top:4px}
+
+/* ADD SYSTEM MODAL */
+.add-modal-wrap{
+  width:420px;max-width:96vw;background:var(--card);border:1px solid var(--border2);
+  border-radius:18px;padding:28px;
+}
+.add-modal-wrap h3{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-bottom:18px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:10px;font-weight:500;color:var(--text2);margin-bottom:5px;letter-spacing:0.5px;text-transform:uppercase}
+.form-group .inp{width:100%;background:var(--bg3)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:20px;right:20px;z-index:500;
+  background:var(--card2);border:1px solid var(--border2);border-radius:10px;
+  padding:12px 18px;font-size:13px;color:var(--text);
+  transform:translateY(60px);opacity:0;transition:all 0.3s;
+  display:flex;align-items:center;gap:8px;
+}
+.toast.show{transform:none;opacity:1}
+.toast.success{border-left:3px solid var(--green)}
+.toast.error{border-left:3px solid var(--red)}
+
+@media(max-width:900px){
+  .metrics-grid{grid-template-columns:repeat(3,1fr)}
+  .col-cur,.col-lat{display:none}
+}
+@media(max-width:600px){
+  .metrics-grid{grid-template-columns:repeat(2,1fr)}
+  .topnav-right .btn-add-sys{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="topnav">
+  <div class="topnav-left">
+    <div class="brand">
+      <div class="brand-icon">PG</div>
+      <div class="brand-name">Patch<span>Guard</span></div>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchSection('inventory',this)">Inventory</button>
+      <button class="nav-tab" onclick="switchSection('alerts',this)">Alerts</button>
+      <button class="nav-tab" onclick="switchSection('predictions',this)">Risk Predictions</button>
+      <button class="nav-tab" onclick="switchSection('activity',this);renderActivity()">Activity Log</button>
+    </div>
+  </div>
+  <div class="topnav-right">
+    <button class="btn-add-sys" onclick="openAddModal()">+ Add System</button>
+    <button class="btn-scan" onclick="startScan()">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="white" stroke-width="1.5"/><path d="M8 5v3l2 2" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Scan for Updates
+    </button>
+    <div class="user-chip">
+      <div class="user-avatar" id="uav">AK</div>
+      <span id="uname">Alex Kim</span>
+    </div>
+    <button class="btn-logout" onclick="doLogout()">Logout</button>
+  </div>
+</div>
+
+<div class="dash-main">
+  <!-- METRICS -->
+  <div class="metrics-grid" id="metrics-grid"></div>
+
+  <!-- INVENTORY -->
+  <div id="section-inventory" class="section active">
+    <div class="sec-header">
+      <h2>System Inventory</h2>
+      <div class="controls">
+        <input class="inp" type="text" placeholder="Search systems..." id="search" oninput="renderTable()"/>
+        <select class="inp" id="filter-cat" onchange="renderTable()">
+          <option value="">All categories</option>
+          <option>OS</option><option>Database</option><option>Web Server</option>
+          <option>Application</option><option>Security</option><option>Network</option>
+        </select>
+        <select class="inp" id="filter-status" onchange="renderTable()">
+          <option value="">All statuses</option>
+          <option>Up-to-date</option><option>Outdated</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-sys">System</th>
+            <th class="col-cat">Category</th>
+            <th class="col-cur">Current</th>
+            <th class="col-lat">Latest</th>
+            <th class="col-days">Days Late</th>
+            <th class="col-sta">Status</th>
+            <th class="col-risk">Risk Score</th>
+            <th class="col-act">Action</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ALERTS -->
+  <div id="section-alerts" class="section">
+    <div class="sec-header"><h2>Active Alerts</h2></div>
+    <div class="alerts-grid" id="alerts-grid"></div>
+  </div>
+
+  <!-- PREDICTIONS -->
+  <div id="section-predictions" class="section">
+    <div class="sec-header"><h2>Risk Predictions</h2></div>
+    <div class="pred-grid" id="pred-grid"></div>
+  </div>
+
+  <!-- ACTIVITY LOG -->
+  <div id="section-activity" class="section">
+    <div class="sec-header">
+      <h2>Activity Log</h2>
+      <div class="controls">
+        <select class="inp" id="act-filter" onchange="renderActivity()">
+          <option value="">All events</option>
+          <option value="patch">Patches Applied</option>
+          <option value="scan">Scans</option>
+          <option value="login">Logins</option>
+          <option value="register">Registrations</option>
+          <option value="add">Systems Added</option>
+        </select>
+        <button class="btn-add-sys" onclick="clearActivity()" style="color:var(--red);border-color:rgba(247,79,79,0.3)">Clear Log</button>
+      </div>
+    </div>
+    <div id="activity-summary" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:14%">Time</th>
+            <th style="width:10%">Event</th>
+            <th style="width:60%">Details</th>
+            <th style="width:16%">Status</th>
+          </tr>
+        </thead>
+        <tbody id="activity-tbody"></tbody>
+      </table>
+      <div class="no-results" id="activity-empty" style="display:none">No activity recorded yet. Apply patches or log in to see events here.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCAN OVERLAY -->
+<div class="overlay" id="scan-overlay">
+  <div class="scan-box">
+    <h3 id="scan-title">Scanning systems...</h3>
+    <p class="ssub" id="scan-sub">Checking all registered software for available updates</p>
+    <div class="scan-track"><div class="scan-fill" id="scan-fill"></div></div>
+    <div class="scan-status mono" id="scan-status">Initializing scanner...</div>
+    <div class="scan-items" id="scan-items"></div>
+    <div class="scan-result" id="scan-result">
+      <div class="all-ok-box" id="all-ok-box" style="display:none">
+        <div class="oi">✅</div>
+        <div class="ot">All systems up-to-date!</div>
+        <div class="os">No updates found. Your infrastructure is fully patched.</div>
+      </div>
+      <div id="updates-found-box" style="display:none">
+        <div class="found-msg" id="found-msg"></div>
+        <div class="found-list" id="found-list"></div>
+      </div>
+      <button class="btn-close-scan" onclick="closeScan()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- UPDATE DETAIL MODAL -->
+<div class="overlay" id="update-overlay">
+  <div class="update-modal-wrap">
+    <div class="modal-hdr">
+      <div><h3 id="um-title"></h3><div class="msub" id="um-sub"></div></div>
+      <button class="modal-close" onclick="closeUpdateModal()">✕</button>
+    </div>
+    <div class="badge-row" id="um-badges"></div>
+    <div class="info-grid" id="um-info"></div>
+    <div class="sec-lbl">Known CVEs addressed</div>
+    <div class="cve-list" id="um-cves"></div>
+    <div class="sec-lbl">What's new in this update</div>
+    <div class="changelog" id="um-changelog"></div>
+    <div class="up-prog" id="um-prog">
+      <div class="up-lbl">Installing update...</div>
+      <div class="up-track"><div class="up-fill" id="um-fill"></div></div>
+      <div class="up-stage" id="um-stage"></div>
+    </div>
+    <div class="success-flash" id="um-success">
+      <div class="sf-icon">✅</div>
+      <div class="sf-title">Update installed successfully!</div>
+      <div class="sf-sub" id="um-success-sub"></div>
+    </div>
+    <div class="modal-actions" id="um-actions">
+      <button class="btn-install" id="um-install-btn" onclick="installUpdate()">Install Update</button>
+      <button class="btn-dismiss" onclick="closeUpdateModal()">Dismiss</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD SYSTEM MODAL -->
+<div class="overlay" id="add-overlay">
+  <div class="add-modal-wrap">
+    <h3>Add New System</h3>
+    <div class="form-group"><label>System name</label><input class="inp" id="f-name" placeholder="e.g. Ubuntu 22.04"/></div>
+    <div class="form-group"><label>Category</label>
+      <select class="inp" id="f-cat">
+        <option>OS</option><option>Database</option><option>Web Server</option>
+        <option>Application</option><option>Security</option><option>Network</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Current version</label><input class="inp" id="f-cur" placeholder="e.g. 22.04.1"/></div>
+      <div class="form-group"><label>Latest version</label><input class="inp" id="f-lat" placeholder="e.g. 22.04.4"/></div>
+    </div>
+    <div class="form-group"><label>Days since update available</label><input class="inp" type="number" id="f-days" min="0" value="0"/></div>
+    <div class="form-group"><label>Location / Environment</label><input class="inp" id="f-loc" placeholder="e.g. DC-1, Cloud"/></div>
+    <div style="display:flex;gap:10px;margin-top:4px">
+      <button class="btn-install" onclick="addSystem()" style="flex:1">Add System</button>
+      <button class="btn-dismiss" onclick="closeAddModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== SESSION CHECK =====================
+const session = JSON.parse(localStorage.getItem('pg_session') || 'null');
+if (!session) { window.location.href = 'login.html'; }
+else {
+  const initials = session.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+  document.getElementById('uav').textContent = initials;
+  document.getElementById('uname').textContent = session.name;
+}
+
+// ===================== SYSTEMS DATA =====================
+// Load from localStorage or use defaults
+const DEFAULT_SYSTEMS = [
+  {id:1,  name:'Windows Server 2022', category:'OS',          current:'21H2',    latest:'23H2',    days:180, location:'DC-1',        updated:false},
+  {id:2,  name:'Ubuntu 20.04 LTS',    category:'OS',          current:'20.04.5', latest:'20.04.6', days:45,  location:'Cloud',        updated:false},
+  {id:3,  name:'PostgreSQL 14',       category:'Database',    current:'14.6',    latest:'14.10',   days:90,  location:'DB-Cluster',   updated:false},
+  {id:4,  name:'MySQL 8.0',           category:'Database',    current:'8.0.32',  latest:'8.0.36',  days:120, location:'DB-2',         updated:false},
+  {id:5,  name:'Apache HTTPD',        category:'Web Server',  current:'2.4.54',  latest:'2.4.59',  days:200, location:'WEB-1',        updated:false},
+  {id:6,  name:'Nginx',               category:'Web Server',  current:'1.26.0',  latest:'1.26.0',  days:0,   location:'WEB-2',        updated:true},
+  {id:7,  name:'OpenSSL',             category:'Security',    current:'3.1.2',   latest:'3.3.0',   days:150, location:'All Servers',  updated:false},
+  {id:8,  name:'Node.js LTS',         category:'Application', current:'18.18.0', latest:'20.14.0', days:75,  location:'APP-1',        updated:false},
+  {id:9,  name:'Redis 7',             category:'Database',    current:'7.2.0',   latest:'7.2.4',   days:30,  location:'Cache',        updated:false},
+  {id:10, name:'Cisco IOS',           category:'Network',     current:'15.7',    latest:'17.3',    days:365, location:'Router-1',     updated:false},
+  {id:11, name:'CrowdStrike Falcon',  category:'Security',    current:'6.55',    latest:'7.18',    days:14,  location:'Endpoints',    updated:false},
+  {id:12, name:'Docker Engine',       category:'Application', current:'24.0.5',  latest:'26.1.4',  days:60,  location:'DEV-1',        updated:false},
+];
+
+function loadSystems() {
+  const stored = localStorage.getItem('pg_systems');
+  return stored ? JSON.parse(stored) : JSON.parse(JSON.stringify(DEFAULT_SYSTEMS));
+}
+function saveSystems() {
+  localStorage.setItem('pg_systems', JSON.stringify(systems));
+}
+
+let systems = loadSystems();
+let nextId = Math.max(...systems.map(s => s.id)) + 1;
+let currentModalSys = null;
+
+// ===================== CVE DATA =====================
+const CVE_DATA = {
+  1:{cves:[{id:'CVE-2024-38178',sev:'critical',desc:'Remote code execution in scripting engine'},{id:'CVE-2024-30080',sev:'critical',desc:'MSMQ elevation of privilege'},{id:'CVE-2024-26234',sev:'high',desc:'Proxy driver spoofing vulnerability'}],changelog:['Critical patches for scripting engine RCE','Performance improvements for Hyper-V','Updated Windows Defender signatures','Fixes for SMB protocol edge cases']},
+  2:{cves:[{id:'CVE-2024-2961',sev:'high',desc:'glibc iconv buffer overflow'}],changelog:['glibc security patch applied','Kernel live patch support improvements','apt package manager stability fixes']},
+  3:{cves:[{id:'CVE-2024-0985',sev:'high',desc:'Non-owner row-security bypass'},{id:'CVE-2023-5869',sev:'medium',desc:'Buffer overrun from integer overflow'}],changelog:['Fix for row-security policy bypass','Improved VACUUM performance on large tables','Updated libpq client library','Logical replication stability improvements']},
+  4:{cves:[{id:'CVE-2024-20961',sev:'high',desc:'Denial of service via optimizer'},{id:'CVE-2024-20962',sev:'medium',desc:'Uninitialized variable in optimizer'}],changelog:['Security patches for query optimizer','InnoDB crash recovery improvements','Replication thread reliability fixes']},
+  5:{cves:[{id:'CVE-2024-38476',sev:'critical',desc:'HTTP/2 continuation flood (DoS)'},{id:'CVE-2024-38477',sev:'high',desc:'Null pointer dereference in mod_proxy'},{id:'CVE-2024-39573',sev:'high',desc:'mod_rewrite proxy handler bypass'}],changelog:['Mitigate HTTP/2 continuation flood DoS','Fix null pointer in mod_proxy_uwsgi','Improved mod_ssl session handling','Updated PCRE2 library to 10.43']},
+  7:{cves:[{id:'CVE-2024-0727',sev:'critical',desc:'PKCS12 null pointer dereference'},{id:'CVE-2023-6237',sev:'high',desc:'Excessive time in RSA key checking'},{id:'CVE-2024-2511',sev:'medium',desc:'TLS session unbounded memory growth'}],changelog:['PKCS12 parsing crash patched','RSA key validation time limits enforced','TLS session cache memory management fix','X.509 certificate chain validation improvements']},
+  8:{cves:[{id:'CVE-2024-21892',sev:'high',desc:'Code injection via path traversal'},{id:'CVE-2024-22019',sev:'medium',desc:'HTTP/1.1 request smuggling'}],changelog:['Major V8 engine update to 11.8','Path traversal vulnerability fix','HTTP/1.1 keep-alive improvements','npm 10.5 included']},
+  9:{cves:[{id:'CVE-2023-41056',sev:'medium',desc:'Integer overflow in SRANDMEMBER'}],changelog:['Integer overflow fix in list commands','Improved replication reliability','LMPOP/ZMPOP edge case fixes']},
+  10:{cves:[{id:'CVE-2024-20399',sev:'critical',desc:'CLI arbitrary command injection'},{id:'CVE-2024-20307',sev:'high',desc:'IOS-XE denial of service'},{id:'CVE-2024-20308',sev:'high',desc:'IP Source Guard memory corruption'}],changelog:['Command injection patch for CLI parser','OSPF LSA handling improvements','BGP route reflector security hardening','Improved SNMP v3 authentication']},
+  11:{cves:[{id:'CVE-2024-3596',sev:'medium',desc:'RADIUS protocol authentication bypass'}],changelog:['Sensor platform updated to 7.18','Improved ML models for behavioral detection','Reduced false positives in EDR engine','Zero-trust architecture telemetry improvements']},
+  12:{cves:[{id:'CVE-2024-29018',sev:'high',desc:'External DNS requests from moby'},{id:'CVE-2024-24557',sev:'medium',desc:'Classic builder cache poisoning'}],changelog:['DNS request leak fix in networking stack','BuildKit 0.14 integrated','Compose V2 2.27 included','Containerd 1.7.18 update']},
+};
+
+// ===================== UTILS =====================
+function getRiskScore(days) {
+  if (days === 0) return 0;
+  if (days <= 14) return Math.round(10 + days * 1.5);
+  if (days <= 30) return Math.round(25 + (days - 14) * 2);
+  if (days <= 90) return Math.round(57 + (days - 30) * 0.4);
+  if (days <= 180) return Math.round(81 + (days - 90) * 0.1);
+  return Math.min(100, Math.round(90 + (days - 180) * 0.05));
+}
+function getRiskLevel(score) {
+  if (score === 0) return 'uptodate';
+  if (score >= 85) return 'critical';
+  if (score >= 65) return 'high';
+  if (score >= 35) return 'medium';
+  return 'low';
+}
+function getRClass(lvl) { return {critical:'c',high:'h',medium:'m',low:'l',uptodate:'l'}[lvl]; }
+function isUpToDate(s) { return s.days === 0 || s.updated; }
+function effectiveDays(s) { return s.updated ? 0 : s.days; }
+
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.className = 'toast ' + type;
+  t.textContent = (type === 'success' ? '✅ ' : '⚠️ ') + msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+// ===================== NAV =====================
+function switchSection(name, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function doLogout() {
+  localStorage.removeItem('pg_session');
+  window.location.href = 'login.html';
+}
+
+// ===================== RENDER =====================
+function renderAll() { renderMetrics(); renderTable(); renderAlerts(); renderPredictions(); }
+
+function renderMetrics() {
+  const total = systems.length;
+  const outdated = systems.filter(s => !isUpToDate(s)).length;
+  const critical = systems.filter(s => getRiskLevel(getRiskScore(effectiveDays(s))) === 'critical').length;
+  const uptodate = systems.filter(s => isUpToDate(s)).length;
+  const avgRisk = total ? Math.round(systems.reduce((a, s) => a + getRiskScore(effectiveDays(s)), 0) / total) : 0;
+  document.getElementById('metrics-grid').innerHTML = `
+    <div class="metric-card"><div class="mlabel">Total Systems</div><div class="mval blue">${total}</div><div class="mchange">Registered assets</div></div>
+    <div class="metric-card c-red"><div class="mlabel">Critical Risk</div><div class="mval red">${critical}</div><div class="mchange">Immediate action needed</div></div>
+    <div class="metric-card c-orange"><div class="mlabel">Outdated</div><div class="mval orange">${outdated}</div><div class="mchange">Pending updates</div></div>
+    <div class="metric-card c-green"><div class="mlabel">Up-to-date</div><div class="mval green">${uptodate}</div><div class="mchange">Fully patched ✓</div></div>
+    <div class="metric-card c-yellow"><div class="mlabel">Avg Risk Score</div><div class="mval yellow">${avgRisk}</div><div class="mchange">Across all systems</div></div>
+  `;
+}
+
+function renderTable() {
+  const q = (document.getElementById('search').value || '').toLowerCase();
+  const cat = document.getElementById('filter-cat').value;
+  const sta = document.getElementById('filter-status').value;
+  let filtered = systems.filter(s => {
+    const mq = !q || s.name.toLowerCase().includes(q) || s.category.toLowerCase().includes(q) || s.location.toLowerCase().includes(q);
+    const mc = !cat || s.category === cat;
+    const status = isUpToDate(s) ? 'Up-to-date' : 'Outdated';
+    const ms = !sta || status === sta;
+    return mq && mc && ms;
+  });
+  filtered.sort((a, b) => getRiskScore(effectiveDays(b)) - getRiskScore(effectiveDays(a)));
+
+  const tbody = document.getElementById('table-body');
+  if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="8"><div class="no-results">No systems match your filters.</div></td></tr>'; return; }
+
+  tbody.innerHTML = filtered.map(s => {
+    const eff = effectiveDays(s);
+    const score = getRiskScore(eff);
+    const level = getRiskLevel(score);
+    const rc = getRClass(level);
+    const uptodate = isUpToDate(s);
+    const status = uptodate ? 'Up-to-date' : 'Outdated';
+    const bClass = uptodate ? 'uptodate' : level;
+    const dispCurrent = s.updated ? s.latest : s.current;
+
+    // Action button
+    const actionBtn = uptodate
+      ? `<span class="btn-upto">✓ Up-to-date</span>`
+      : `<button class="btn-view" onclick="event.stopPropagation();openUpdateModal(${s.id})">View Update ›</button>`;
+
+    return `<tr class="row-clickable" onclick="${uptodate ? '' : `openUpdateModal(${s.id})`}">
+      <td><div class="sys-name">${s.name}</div><div class="sys-loc">${s.location}</div></td>
+      <td>${s.category}</td>
+      <td class="mono" style="font-size:11px">${dispCurrent}</td>
+      <td class="mono" style="font-size:11px">${s.latest}</td>
+      <td style="text-align:center;font-family:'DM Mono',monospace;font-size:11px">${eff === 0 ? '—' : eff}</td>
+      <td><span class="badge ${bClass}">${status}</span></td>
+      <td>
+        <div class="risk-bar-wrap">
+          <div class="risk-bar"><div class="risk-fill ${rc}" style="width:${score}%"></div></div>
+          <span class="risk-num ${rc}">${score}</span>
+        </div>
+      </td>
+      <td>${actionBtn}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderAlerts() {
+  const outdated = systems.filter(s => !isUpToDate(s)).sort((a, b) => getRiskScore(b.days) - getRiskScore(a.days));
+  const icons = { critical: '🔴', high: '🟠', medium: '🟡', low: '🟢' };
+  const msgs = {
+    critical: s => `${s.name} is ${s.days} days behind — breach risk is CRITICAL. Patch immediately to prevent exploitation.`,
+    high: s => `${s.name} has been unpatched for ${s.days} days. Escalate to system owners this week.`,
+    medium: s => `${s.name} is ${s.days} days overdue. Schedule patching in the next maintenance window.`,
+    low: s => `${s.name} has a minor update pending (${s.days} days). Apply during the next routine cycle.`,
+  };
+  const grid = document.getElementById('alerts-grid');
+  if (!outdated.length) { grid.innerHTML = '<div style="text-align:center;padding:48px;color:var(--text3);font-size:14px">✅ No active alerts — all systems are up-to-date.</div>'; return; }
+  grid.innerHTML = outdated.map(s => {
+    const score = getRiskScore(s.days); const level = getRiskLevel(score);
+    return `<div class="alert-card ${level}">
+      <div class="alert-icon ${level}" style="font-size:16px">${icons[level]}</div>
+      <div class="alert-body">
+        <div class="atitle">${s.name} &nbsp;<span class="badge ${level}">${level.toUpperCase()}</span></div>
+        <div class="adesc">${msgs[level](s)}</div>
+        <div class="ameta">Risk: ${score}/100 · ${s.category} · ${s.location}</div>
+      </div>
+      <div class="alert-actions"><button class="btn-view" onclick="openUpdateModal(${s.id})">Patch Now</button></div>
+    </div>`;
+  }).join('');
+}
+
+function renderPredictions() {
+  const rules = [
+    { label: 'Extended delay (>180d)', fn: s => s.days > 180 && !s.updated, reason: 'Over 6 months unpatched — breach probability exceeds 80%.' },
+    { label: 'Critical infra outdated >60d', fn: s => ['OS', 'Security', 'Network'].includes(s.category) && s.days > 60 && !s.updated, reason: 'Core infrastructure unpatched raises breach risk across all dependent services.' },
+    { label: 'Database unpatched >90d', fn: s => s.category === 'Database' && s.days > 90 && !s.updated, reason: 'Unpatched databases are prime targets for data exfiltration attacks.' },
+    { label: 'Security tool lag >30d', fn: s => s.category === 'Security' && s.days > 30 && !s.updated, reason: 'Outdated security tools leave known CVEs actively exploitable.' },
+  ];
+  const preds = [];
+  for (const s of systems) {
+    const matched = rules.filter(r => r.fn(s));
+    if (matched.length) {
+      const score = getRiskScore(s.days); const level = getRiskLevel(score);
+      preds.push({ s, matched, score, level });
+    }
+  }
+  preds.sort((a, b) => b.score - a.score);
+  const grid = document.getElementById('pred-grid');
+  if (!preds.length) { grid.innerHTML = '<div style="text-align:center;padding:48px;color:var(--text3);font-size:14px">✅ No high-risk predictions — all systems within acceptable thresholds.</div>'; return; }
+  grid.innerHTML = preds.map(p => `
+    <div class="pred-card ${p.level}">
+      <div class="pred-name">${p.s.name}</div>
+      <div class="pred-meta">${p.s.category} · ${p.s.location} · ${p.s.days}d overdue</div>
+      <span class="badge ${p.level}">${p.level.toUpperCase()} · ${p.score}/100</span>
+      <div class="pred-reasons">${p.matched.map(m => `<div class="pred-reason"><strong style="color:var(--text)">${m.label}:</strong> ${m.reason}</div>`).join('')}</div>
+      <button class="btn-view" style="margin-top:12px;width:100%" onclick="openUpdateModal(${p.s.id})">View Update Details</button>
+    </div>
+  `).join('');
+}
+
+// ===================== SCAN =====================
+function startScan() {
+  const ov = document.getElementById('scan-overlay');
+  ov.classList.add('active');
+  document.getElementById('scan-result').style.display = 'none';
+  document.getElementById('all-ok-box').style.display = 'none';
+  document.getElementById('updates-found-box').style.display = 'none';
+  document.getElementById('scan-items').innerHTML = '';
+  document.getElementById('scan-title').textContent = 'Scanning systems...';
+  document.getElementById('scan-sub').textContent = 'Checking all registered software for available updates';
+  document.getElementById('scan-fill').style.width = '0%';
+
+  const statusMsgs = ['Initializing scanner...', 'Resolving package repositories...', 'Fetching version manifests...', 'Comparing signatures...'];
+  let si = 0;
+  const statusEl = document.getElementById('scan-status');
+  const statusInt = setInterval(() => { if (si < statusMsgs.length) statusEl.textContent = statusMsgs[si++]; }, 400);
+
+  const itemsEl = document.getElementById('scan-items');
+  let idx = 0;
+  const scanOrder = [...systems];
+
+  function scanNext() {
+    if (idx >= scanOrder.length) {
+      clearInterval(statusInt);
+      document.getElementById('scan-fill').style.width = '100%';
+      statusEl.textContent = 'Scan complete.';
+      document.getElementById('scan-title').textContent = 'Scan Complete';
+      document.getElementById('scan-sub').textContent = 'All systems have been checked';
+      // log scan to activity
+      const outdatedCount = systems.filter(s => !isUpToDate(s)).length;
+      const actLog = JSON.parse(localStorage.getItem('pg_activity')||'[]');
+      actLog.unshift({type:'scan',msg:`Full system scan completed — ${systems.length} systems checked, ${outdatedCount} pending update${outdatedCount!==1?'s':''}`,time:new Date().toISOString(),status:'completed'});
+      localStorage.setItem('pg_activity',JSON.stringify(actLog.slice(0,100)));
+      setTimeout(showScanResult, 500);
+      return;
+    }
+    const s = scanOrder[idx]; idx++;
+    const pct = Math.round((idx / scanOrder.length) * 95);
+    document.getElementById('scan-fill').style.width = pct + '%';
+    statusEl.textContent = `Checking ${s.name}...`;
+
+    const div = document.createElement('div'); div.className = 'scan-item';
+    const dot = document.createElement('div'); dot.className = 'sdot checking';
+    const nm = document.createElement('span'); nm.textContent = s.name;
+    const vr = document.createElement('span');
+    vr.style.cssText = 'margin-left:auto;font-size:10px;color:var(--text3);font-family:DM Mono,monospace';
+    vr.textContent = isUpToDate(s) ? '✓ current' : `→ ${s.latest} available`;
+    div.append(dot, nm, vr); itemsEl.appendChild(div); itemsEl.scrollTop = itemsEl.scrollHeight;
+    setTimeout(() => { dot.className = 'sdot ' + (isUpToDate(s) ? 'ok' : 'update'); div.classList.add('done'); scanNext(); }, 170);
+  }
+  setTimeout(scanNext, 900);
+}
+
+function showScanResult() {
+  document.getElementById('scan-result').style.display = 'block';
+  const outdated = systems.filter(s => !isUpToDate(s));
+  if (!outdated.length) {
+    document.getElementById('all-ok-box').style.display = 'block';
+  } else {
+    document.getElementById('updates-found-box').style.display = 'block';
+    document.getElementById('found-msg').textContent = `Found ${outdated.length} system${outdated.length > 1 ? 's' : ''} with available updates. Click a system to view details and install.`;
+    const list = document.getElementById('found-list');
+    list.innerHTML = outdated.sort((a, b) => getRiskScore(b.days) - getRiskScore(a.days)).map(s => {
+      const score = getRiskScore(s.days); const level = getRiskLevel(score);
+      return `<div class="found-item" onclick="closeScan();openUpdateModal(${s.id})">
+        <div>
+          <div class="found-name">${s.name}</div>
+          <div class="found-ver">${s.current} → ${s.latest} &nbsp;·&nbsp; ${s.days} days overdue</div>
+        </div>
+        <span class="badge ${level}">${level.toUpperCase()} ${score}</span>
+      </div>`;
+    }).join('');
+  }
+}
+
+function closeScan() { document.getElementById('scan-overlay').classList.remove('active'); }
+
+// ===================== UPDATE MODAL =====================
+function openUpdateModal(id) {
+  const s = systems.find(x => x.id === id);
+  if (!s) return;
+  if (isUpToDate(s)) { showToast(`${s.name} is already up-to-date.`, 'success'); return; }
+  currentModalSys = s;
+
+  const score = getRiskScore(s.days); const level = getRiskLevel(score);
+  document.getElementById('um-title').textContent = s.name;
+  document.getElementById('um-sub').textContent = `${s.category} · ${s.location} · ${s.days} days overdue`;
+  document.getElementById('um-badges').innerHTML = `
+    <span class="badge ${level}">${level.toUpperCase()} RISK</span>
+    <span class="badge" style="background:rgba(79,142,247,0.15);color:var(--accent);border:1px solid rgba(79,142,247,0.3)">${s.category}</span>
+    <span class="badge" style="background:rgba(255,255,255,0.05);color:var(--text2);border:1px solid var(--border)">Score: ${score}/100</span>
+  `;
+  document.getElementById('um-info').innerHTML = `
+    <div class="info-box"><div class="il">Current Version</div><div class="iv warn">${s.current}</div></div>
+    <div class="info-box"><div class="il">Latest Version</div><div class="iv ok">${s.latest}</div></div>
+    <div class="info-box"><div class="il">Days Overdue</div><div class="iv danger">${s.days} days</div></div>
+    <div class="info-box"><div class="il">Risk Score</div><div class="iv ${level === 'critical' ? 'danger' : level === 'high' ? 'warn' : 'ok'}">${score}/100</div></div>
+  `;
+  const d = CVE_DATA[id] || { cves: [{ id: 'CVE-' + id + '-0001', sev: 'medium', desc: 'General security hardening' }], changelog: ['Security patches applied', 'Performance improvements'] };
+  document.getElementById('um-cves').innerHTML = d.cves.map(c =>
+    `<div class="cve-item"><span class="cve-id">${c.id}</span><span class="cve-desc">${c.desc}</span><span class="cve-sev ${c.sev}">${c.sev}</span></div>`
+  ).join('');
+  document.getElementById('um-changelog').innerHTML = '<ul>' + d.changelog.map(l => `<li>${l}</li>`).join('') + '</ul>';
+
+  // reset state
+  document.getElementById('um-prog').classList.remove('active');
+  document.getElementById('um-success').classList.remove('show');
+  document.getElementById('um-actions').style.display = 'flex';
+  document.getElementById('um-install-btn').disabled = false;
+  document.getElementById('um-install-btn').textContent = 'Install Update';
+  document.getElementById('um-fill').style.width = '0%';
+  document.getElementById('update-overlay').classList.add('active');
+}
+
+function closeUpdateModal() {
+  document.getElementById('update-overlay').classList.remove('active');
+  currentModalSys = null;
+}
+
+function installUpdate() {
+  if (!currentModalSys) return;
+  const s = currentModalSys;
+  document.getElementById('um-actions').style.display = 'none';
+  document.getElementById('um-install-btn').disabled = true;
+  document.getElementById('um-prog').classList.add('active');
+  const stages = ['Downloading packages...', 'Verifying checksums...', 'Installing update...', 'Running post-install checks...', 'Restarting services...', 'Finalizing...'];
+  const fill = document.getElementById('um-fill');
+  const stageEl = document.getElementById('um-stage');
+  let st = 0;
+  const iv = setInterval(() => {
+    const pct = Math.round((st + 1) / stages.length * 100);
+    fill.style.width = pct + '%';
+    stageEl.textContent = stages[st] || 'Finalizing...';
+    st++;
+    if (st >= stages.length) {
+      clearInterval(iv);
+      setTimeout(() => {
+        // UPDATE THE SYSTEM
+        s.updated = true;
+        s.current = s.latest;
+        saveSystems();
+        // log to activity
+        const actLog = JSON.parse(localStorage.getItem('pg_activity')||'[]');
+        actLog.unshift({type:'patch',msg:`${s.name} updated to version ${s.latest} (${s.category} · ${s.location})`,time:new Date().toISOString(),status:'completed'});
+        localStorage.setItem('pg_activity',JSON.stringify(actLog.slice(0,100)));
+        document.getElementById('um-prog').classList.remove('active');
+        document.getElementById('um-success').classList.add('show');
+        document.getElementById('um-success-sub').textContent = `${s.name} successfully updated to version ${s.latest}.`;
+        renderAll();
+        showToast(`${s.name} updated to ${s.latest}!`, 'success');
+      }, 300);
+    }
+  }, 600);
+}
+
+// ===================== ADD SYSTEM =====================
+function openAddModal() { document.getElementById('add-overlay').classList.add('active'); }
+function closeAddModal() { document.getElementById('add-overlay').classList.remove('active'); }
+function addSystem() {
+  const name = document.getElementById('f-name').value.trim();
+  const cat = document.getElementById('f-cat').value;
+  const cur = document.getElementById('f-cur').value.trim();
+  const lat = document.getElementById('f-lat').value.trim();
+  const days = parseInt(document.getElementById('f-days').value) || 0;
+  const loc = document.getElementById('f-loc').value.trim() || 'Custom';
+  if (!name || !cur || !lat) { showToast('Please fill in all required fields.', 'error'); return; }
+  const updated = cur === lat || days === 0;
+  systems.push({ id: nextId++, name, category: cat, current: cur, latest: lat, days, location: loc, updated });
+  saveSystems();
+  const actLog = JSON.parse(localStorage.getItem('pg_activity')||'[]');
+  actLog.unshift({type:'add',msg:`New system added: ${name} (${cat} · ${loc}) — v${cur}`,time:new Date().toISOString(),status:'completed'});
+  localStorage.setItem('pg_activity',JSON.stringify(actLog.slice(0,100)));
+  closeAddModal();
+  ['f-name', 'f-cur', 'f-lat', 'f-loc'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-days').value = '0';
+  renderAll();
+  showToast('System added successfully!', 'success');
+}
+
+// ===================== ACTIVITY LOG =====================
+function renderActivity() {
+  const filter = document.getElementById('act-filter') ? document.getElementById('act-filter').value : '';
+  const actLog = JSON.parse(localStorage.getItem('pg_activity')||'[]');
+  const filtered = filter ? actLog.filter(a => a.type === filter) : actLog;
+
+  // summary counts
+  const counts = {patch:0, scan:0, login:0, register:0, add:0};
+  actLog.forEach(a => { if(counts[a.type]!==undefined) counts[a.type]++; });
+  document.getElementById('activity-summary').innerHTML = [
+    {label:'Patches Applied', val:counts.patch, color:'var(--green)', icon:'🔧'},
+    {label:'Scans Run',       val:counts.scan,  color:'var(--accent)', icon:'🔍'},
+    {label:'Logins',          val:counts.login, color:'var(--yellow)', icon:'🔑'},
+    {label:'Systems Added',   val:counts.add,   color:'var(--purple)', icon:'➕'},
+  ].map(c=>`
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:12px">
+      <div style="font-size:22px">${c.icon}</div>
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:${c.color}">${c.val}</div>
+        <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px">${c.label}</div>
+      </div>
+    </div>`).join('');
+
+  const tbody = document.getElementById('activity-tbody');
+  const empty = document.getElementById('activity-empty');
+  if (!filtered.length) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  const typeConfig = {
+    patch:    {label:'PATCH',    color:'var(--green)',  bg:'rgba(34,201,138,0.12)',  icon:'🔧'},
+    scan:     {label:'SCAN',     color:'var(--accent)', bg:'rgba(79,142,247,0.12)',  icon:'🔍'},
+    login:    {label:'LOGIN',    color:'var(--yellow)', bg:'rgba(247,212,79,0.12)',  icon:'🔑'},
+    register: {label:'REGISTER', color:'var(--teal)',   bg:'rgba(79,247,224,0.12)',  icon:'✨'},
+    add:      {label:'ADD',      color:'var(--purple)', bg:'rgba(164,79,247,0.12)', icon:'➕'},
+  };
+
+  tbody.innerHTML = filtered.map(a => {
+    const d = new Date(a.time);
+    const dateStr = d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+    const timeStr = d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true});
+    const tc = typeConfig[a.type] || {label:a.type.toUpperCase(),color:'var(--text2)',bg:'rgba(255,255,255,0.05)',icon:'ℹ️'};
+    const status = a.status || 'completed';
+    const statusColor = status==='completed' ? 'var(--green)' : 'var(--orange)';
+    return `<tr>
+      <td style="color:var(--text3);font-family:'DM Mono',monospace;font-size:11px">
+        <div>${dateStr}</div><div>${timeStr}</div>
+      </td>
+      <td>
+        <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;background:${tc.bg};color:${tc.color}">
+          ${tc.icon} ${tc.label}
+        </span>
+      </td>
+      <td style="color:var(--text2);font-size:12px;line-height:1.5">${a.msg}</td>
+      <td>
+        <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;color:${statusColor}">
+          ● ${status.charAt(0).toUpperCase()+status.slice(1)}
+        </span>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function clearActivity() {
+  if(!confirm('Clear all activity logs?')) return;
+  localStorage.removeItem('pg_activity');
+  renderActivity();
+  showToast('Activity log cleared.', 'success');
+}
+
+// ===================== CLOSE OVERLAYS ON OUTSIDE CLICK =====================
+['add-overlay', 'update-overlay'].forEach(id => {
+  document.getElementById(id).addEventListener('click', function (e) {
+    if (e.target === this) {
+      if (id === 'add-overlay') closeAddModal();
+      else closeUpdateModal();
+    }
+  });
+});
+
+// ===================== INIT =====================
+renderAll();
+</script>
+</body>
+</html>
